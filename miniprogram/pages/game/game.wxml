@@ -1,0 +1,120 @@
+<view class="game-page">
+    <!-- 顶部栏：计时环（点击弹目标设置） + 关卡标签（静态渲染，避免布局跳动） -->
+    <view class="top-bar">
+        <view class="timer-wrap {{overtime ? 'overtime' : ''}}" bindtap="openTimeModal">
+            <canvas type="2d" id="timerCanvas" class="timer-canvas"></canvas>
+            <view class="target-mini">目标 {{targetTime}}s</view>
+        </view>
+        <view class="top-right">
+            <view class="level-tag" bindtap="openLevelModal">{{level.name}} <text class="level-caret">▾</text></view>
+            <view class="pause-btn {{phase === 'playing' ? '' : 'invisible'}}" bindtap="pauseGame">暂停</view>
+        </view>
+    </view>
+
+    <!-- 状态行：点错次数 + 下一个（静态渲染） -->
+    <view class="status-row">
+        <text class="status-item">点错 <text class="status-red">{{errors}}</text> 次</text>
+        <text class="status-item">下一个 <text class="status-green">{{nextNumber > level.blockCount ? '完成' : nextNumber}}</text></text>
+    </view>
+
+    <!-- 圆形碎片棋盘：固定正方形，JS 设定边长（boardStyle） -->
+    <view class="board-wrap">
+        <canvas type="2d" id="board" class="board" style="{{boardStyle || ''}}" bindtouchstart="onBoardTap"></canvas>
+        <!-- 倒计时遮罩 -->
+        <view class="countdown-mask" wx:if="{{phase === 'countdown' || phase === 'resuming'}}">
+            <text class="countdown-num {{countdownText === 'GO' ? 'go' : ''}}">{{countdownText}}</text>
+            <text class="countdown-tip">按顺序点击 1 → {{level.blockCount}}</text>
+        </view>
+        <!-- 暂停遮罩 -->
+        <view class="pause-mask" wx:if="{{phase === 'paused'}}">
+            <text class="pause-title">已暂停</text>
+            <text class="pause-elapsed">当前 {{pausedSecondsText}} 秒</text>
+            <button class="btn resume" bindtap="resumeGame">继续（3 秒倒计时）</button>
+            <button class="btn quit" bindtap="quitGame">退出本局</button>
+        </view>
+    </view>
+
+    <!-- 数字进度条（onLoad 即填充，静态占位） -->
+    <view class="num-strip-wrap">
+        <view class="num-strip">
+            <view
+                class="num-cell {{item.done ? 'done' : ''}} {{item.cur && !item.done ? 'cur' : ''}}"
+                wx:for="{{numCells}}"
+                wx:key="num">
+                {{item.num}}
+            </view>
+        </view>
+    </view>
+
+    <!-- 底部操作（静态渲染） -->
+    <view class="bottom-bar">
+        <view class="hint-chip {{hintsLeft <= 0 ? 'disabled' : ''}}" bindtap="useHint">
+            <text class="hint-chip-text">提示 ×{{hintsLeft}}</text>
+        </view>
+    </view>
+
+    <!-- 选关弹窗 -->
+    <view class="modal-mask" wx:if="{{showLevelModal}}">
+        <view class="modal-sheet level-sheet">
+            <text class="modal-title">选择关卡</text>
+            <view class="level-list">
+                <view
+                    class="level-option {{item.current ? 'current' : ''}}"
+                    wx:for="{{levelOptions}}"
+                    wx:key="id"
+                    data-id="{{item.id}}"
+                    bindtap="selectLevel">
+                    <view class="level-opt-main">
+                        <view class="level-opt-head">
+                            <text class="level-opt-name">{{item.name}}</text>
+                            <text class="level-opt-best" wx:if="{{item.bestText}}">最佳 {{item.bestText}}</text>
+                        </view>
+                        <text class="level-opt-desc">{{item.desc}} · 推荐 {{item.time}}s</text>
+                    </view>
+                    <view class="level-opt-check" wx:if="{{item.current}}">✓</view>
+                </view>
+            </view>
+            <view class="modal-actions">
+                <button class="btn cancel" bindtap="closeLevelModal">继续本局</button>
+            </view>
+            <text class="modal-tip">关卡数量按本机屏幕自动评估 · 推荐用时基于舒尔特方格科学数据</text>
+        </view>
+    </view>
+
+    <!-- 目标时间设置弹窗 -->
+    <view class="modal-mask {{showTimeModal ? 'show' : ''}}" wx:if="{{showTimeModal}}">
+        <view class="modal-sheet">
+            <text class="modal-title">目标时间</text>
+            <view class="modal-value">
+                <text class="modal-num">{{sliderTime}}</text>
+                <text class="modal-unit"> 秒</text>
+            </view>
+            <view class="modal-slider">
+                <slider
+                    min="{{sliderMin}}"
+                    max="{{sliderMax}}"
+                    step="{{sliderStep}}"
+                    value="{{sliderTime}}"
+                    activeColor="#f2b705"
+                    block-size="24"
+                    bindchange="onSliderChange"
+                    bindchanging="onSliderChange" />
+            </view>
+            <view class="quick-row">
+                <view
+                    class="quick-chip {{sliderTime === item ? 'on' : ''}}"
+                    wx:for="{{quickTimes}}"
+                    wx:key="*this"
+                    data-time="{{item}}"
+                    bindtap="onQuickTime">
+                    {{item}}s
+                </view>
+            </view>
+            <view class="modal-actions">
+                <button class="btn cancel" bindtap="closeModal">取消</button>
+                <button class="btn confirm" bindtap="confirmTime">确 定</button>
+            </view>
+            <text class="modal-tip">达到目标时间后计时继续，计时器变色提示 · 对局中可随时调整</text>
+        </view>
+    </view>
+</view>

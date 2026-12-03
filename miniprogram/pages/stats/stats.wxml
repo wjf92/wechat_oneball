@@ -1,0 +1,45 @@
+<view class="stats-page">
+    <view class="stats-head">
+        <text class="stats-title">我的训练</text>
+        <text class="stats-sub">累计 {{totalPlays}} 局</text>
+    </view>
+
+    <view class="card" wx:for="{{bestCards}}" wx:key="id">
+        <view class="card-head">
+            <text class="card-title">{{item.name}}</text>
+            <view class="mini-grade" wx:if="{{item.grade}}">{{item.grade}}</view>
+        </view>
+        <view class="card-best">
+            <text class="card-best-num">{{item.bestText}}</text>
+            <text class="card-plays">共 {{item.plays}} 局</text>
+        </view>
+        <view class="trend-row" wx:if="{{item.trend.length > 0}}">
+            <view class="trend-bar-wrap" wx:for="{{item.trend}}" wx:for-item="sec" wx:key="index">
+                <view class="trend-bar" style="height: {{28 + 72 * (sec / item.trendMax)}}rpx;"></view>
+            </view>
+        </view>
+        <text class="trend-note" wx:if="{{item.trend.length > 0}}">最近 {{item.trend.length}} 局用时（右→左）</text>
+    </view>
+
+    <view class="card">
+        <view class="card-head">
+            <text class="card-title">设置</text>
+        </view>
+        <view class="switch-row">
+            <text class="switch-label">音效</text>
+            <switch checked="{{sound}}" color="#f2b705" bindchange="onSoundChange" />
+        </view>
+        <view class="switch-row">
+            <text class="switch-label">震动反馈</text>
+            <switch checked="{{vibrate}}" color="#f2b705" bindchange="onVibrateChange" />
+        </view>
+        <view class="switch-row danger-row" bindtap="clearData">
+            <text class="switch-label danger">清空训练数据</text>
+            <text class="danger-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="home-link" bindtap="goHome">
+        <text class="home-link-text">返回首页开始训练</text>
+    </view>
+</view>

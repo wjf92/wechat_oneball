@@ -1,0 +1,33 @@
+<view class="page">
+    <view class="hero">
+        <view class="brand">
+            <view class="brand-mark">
+                <text class="brand-mark-text">拼</text>
+            </view>
+            <view class="brand-text">
+                <text class="brand-name">碎格拼脑</text>
+                <text class="brand-slogan">圆形舒尔特 · 每天三分钟练专注</text>
+            </view>
+        </view>
+        <view class="icon-btn" bindtap="goStats">
+            <text class="icon-btn-text">我的</text>
+        </view>
+    </view>
+
+    <view class="start-card" bindtap="startGame">
+        <text class="start-title">开始训练</text>
+        <text class="start-sub" wx:if="{{firstLevel}}">{{firstLevel.name}} · 推荐 {{firstLevel.recommendedTime}} 秒</text>
+        <view class="start-meta" wx:if="{{bestText}}">
+            <text class="start-best">首关最佳 {{bestText}}</text>
+            <text class="start-grade" wx:if="{{bestGrade}}">{{bestGrade}}</text>
+        </view>
+    </view>
+
+    <view class="level-note">
+        <text class="level-note-text">共 {{totalLevels}} 关 · 进入游戏后顶部按钮可切换关卡\n关卡数量按本机屏幕自动评估</text>
+    </view>
+
+    <view class="footer-tip">
+        <text class="footer-tip-text">碎片拼圆 · 按顺序点击 1 → N · 点错不罚时</text>
+    </view>
+</view>

@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/game/game",
+    "pages/result/result",
+    "pages/stats/stats"
+  ],
+  "window": {
+    "navigationBarTitleText": "碎格拼脑",
+    "navigationBarBackgroundColor": "#131628",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#131628",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,152 @@
+page {
+    background: #131628;
+}
+
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 48rpx 32rpx 64rpx;
+    display: flex;
+    flex-direction: column;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48rpx;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+}
+
+.brand-mark {
+    display: flex;
+    width: 88rpx;
+    height: 88rpx;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f2b705;
+    color: #14162a;
+    font-size: 44rpx;
+    font-weight: 800;
+}
+
+.brand-text {
+    display: flex;
+    margin-left: 22rpx;
+    flex-direction: column;
+}
+
+.brand-name {
+    font-size: 40rpx;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.brand-slogan {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #8d93a8;
+}
+
+.icon-btn {
+    display: flex;
+    width: 88rpx;
+    height: 64rpx;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid rgba(255, 255, 255, 0.18);
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.icon-btn-text {
+    font-size: 24rpx;
+    color: #cfd2e0;
+    font-weight: 600;
+}
+
+/* ---------- 开始卡片 ---------- */
+.start-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 96rpx 40rpx;
+    border-radius: 36rpx;
+    background: #1a1e32;
+    border: 2rpx solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8rpx 40rpx rgba(242, 183, 5, 0.08);
+}
+
+.start-card:active {
+    transform: scale(0.97);
+}
+
+.start-title {
+    font-size: 52rpx;
+    font-weight: 800;
+    color: #f2b705;
+    letter-spacing: 8rpx;
+}
+
+.start-sub {
+    margin-top: 20rpx;
+    font-size: 26rpx;
+    color: #9298ad;
+}
+
+.start-meta {
+    display: flex;
+    align-items: center;
+    margin-top: 28rpx;
+    gap: 12rpx;
+}
+
+.start-best {
+    padding: 8rpx 20rpx;
+    border-radius: 999rpx;
+    background: rgba(62, 196, 109, 0.14);
+    color: #3ec46d;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.start-grade {
+    width: 44rpx;
+    height: 44rpx;
+    line-height: 44rpx;
+    border-radius: 50%;
+    background: #f2b705;
+    color: #14162a;
+    font-size: 24rpx;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* ---------- 说明 ---------- */
+.level-note {
+    margin-top: 32rpx;
+    text-align: center;
+}
+
+.level-note-text {
+    color: #5a5f70;
+    font-size: 24rpx;
+    line-height: 1.8;
+}
+
+.footer-tip {
+    margin-top: auto;
+    padding-top: 40rpx;
+    text-align: center;
+}
+
+.footer-tip-text {
+    color: #5a5f70;
+    font-size: 22rpx;
+}

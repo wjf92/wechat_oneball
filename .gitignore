@@ -1,0 +1,12 @@
+# 依赖
+node_modules/
+
+# WorkBuddy 内部文件
+.workbuddy/
+.wbapp_*.genie
+
+# 系统文件
+.DS_Store
+
+# 微信开发者工具
+miniprogram/.idea/

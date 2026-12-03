@@ -1,0 +1,55 @@
+<view class="result-page">
+    <view class="result-card">
+        <view class="result-head">
+            <text class="result-level">{{levelName}}</text>
+            <view class="grade-badge grade-{{grade}}">
+                <text class="grade-text">{{grade}}</text>
+            </view>
+        </view>
+
+        <view class="stamp" wx:if="{{newRecord}}">
+            <text class="stamp-text">新纪录</text>
+        </view>
+
+        <view class="duration-wrap">
+            <text class="duration-num">{{durationText}}</text>
+            <text class="duration-unit">秒</text>
+        </view>
+        <text class="result-comment">{{gradeComment}}</text>
+
+        <view class="stat-row">
+            <view class="stat-cell">
+                <text class="stat-label">目标</text>
+                <text class="stat-value">{{targetTime}}s</text>
+            </view>
+            <view class="stat-cell">
+                <text class="stat-label">点错</text>
+                <text class="stat-value">{{errors}}</text>
+            </view>
+            <view class="stat-cell">
+                <text class="stat-label">得分</text>
+                <text class="stat-value">{{score}}</text>
+            </view>
+        </view>
+
+        <view class="pass-line {{passed ? 'ok' : 'no'}}">
+            <text class="pass-text">{{passed ? '✓ 目标达成' : '未达标 · 完成本局'}}</text>
+        </view>
+    </view>
+
+    <view class="action-row">
+        <button class="btn primary" bindtap="playAgain">再来一局</button>
+        <button class="btn light" bindtap="changeLevel">换个难度</button>
+    </view>
+    <view class="action-row sub">
+        <button class="btn share" open-type="share">分享挑战好友</button>
+        <button class="btn light" bindtap="savePoster">保存成绩海报</button>
+    </view>
+    <view class="home-link" bindtap="goHome">
+        <text class="home-link-text">返回首页</text>
+    </view>
+
+    <view class="poster-holder">
+        <canvas type="2d" id="poster" class="poster-canvas"></canvas>
+    </view>
+</view>

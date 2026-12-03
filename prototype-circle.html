@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>碎格拼脑 · 圆形不规则碎片原型图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #0b0d1c;
+    display: flex;
+    justify-content: center;
+    color: #fff;
+  }
+  .phone {
+    width: 390px;
+    min-width: 390px;
+    height: 844px;
+    border-radius: 44px;
+    border: 6px solid #1c1f2e;
+    background: #131628;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .status-bar {
+    height: 54px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #d8dae5;
+    flex-shrink: 0;
+  }
+  .app {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  .app::-webkit-scrollbar { display: none; }
+
+  /* ---------- 顶部栏 ---------- */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 22px 4px;
+  }
+  .timer-ring {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background .3s ease;
+  }
+  .timer-ring:active { transform: scale(0.94); }
+  .timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .timer-ring .t {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    z-index: 1;
+  }
+  /* 达到目标后：计时继续累加，背景变色提示 */
+  .timer-ring.overtime {
+    background: rgba(226, 75, 74, 0.22);
+    box-shadow: 0 0 0 2px rgba(226, 75, 74, 0.4);
+  }
+  .timer-ring.overtime .t { color: #ff8d82; }
+  .timer-ring .target-mini {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #8d93a8;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .top-right { display: flex; gap: 10px; }
+  .pill-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.10);
+    color: #cfd2e0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* ---------- 状态行：错误 + 下一个 ---------- */
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 26px 8px;
+  }
+  .status-item { font-size: 13px; color: #9298ad; }
+  .status-item b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .status-item b.red { color: #ff7a6b; }
+  .status-item b.green { color: #3ec46d; }
+
+  /* ---------- 圆形棋盘（SVG 碎片） ---------- */
+  .board-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 2px 0 4px;
+  }
+  .board-svg {
+    width: 344px;
+    height: 344px;
+    display: block;
+    filter: drop-shadow(0 0 18px rgba(242,183,5,0.10));
+  }
+  .piece {
+    stroke: #131628;
+    stroke-width: 3;
+    cursor: pointer;
+    transition: fill .15s ease, opacity .25s ease, transform .15s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .piece:active { transform: scale(0.96); }
+  .piece.done { opacity: 0.42; }
+  .piece.wrong { animation: pieceShake .32s; }
+  @keyframes pieceShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .num-text {
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    user-select: none;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    transition: opacity .25s ease;
+  }
+  .num-text.done-text { opacity: 0.12; }
+  .hint-flash {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3;
+    pointer-events: none;
+    animation: hintPulse 0.9s ease-out infinite;
+  }
+  @keyframes hintPulse {
+    0% { stroke-opacity: 1; }
+    100% { stroke-opacity: 0.15; }
+  }
+
+  /* ---------- 数字进度条（小方块） ---------- */
+  .num-strip-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 22px 4px;
+  }
+  .num-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    max-width: 346px;
+  }
+  .num-cell {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #7d8296;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-cell.cur {
+    border-color: #f2b705;
+    color: #f2b705;
+    background: rgba(242,183,5,0.10);
+  }
+  .num-cell.done {
+    background: #3ec46d;
+    border-color: #2e9e57;
+    color: #ffffff;
+  }
+
+  /* ---------- 原型标注 ---------- */
+  .note-card {
+    margin: 10px 22px 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .note-card h4 {
+    font-size: 12.5px;
+    color: #f2b705;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .note-card p {
+    font-size: 12px;
+    color: #9298ad;
+    line-height: 1.7;
+  }
+  .note-card p b { color: #d8dae5; font-weight: 500; }
+
+  /* ---------- 底部按钮 ---------- */
+  .bottom-bar {
+    margin-top: auto;
+    padding: 12px 22px 12px;
+    display: flex;
+    gap: 12px;
+  }
+  .main-btn {
+    flex: 1.6;
+    height: 52px;
+    border-radius: 14px;
+    background: #f2b705;
+    color: #14162a;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 2px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .main-btn:active { transform: scale(0.97); }
+  .ghost-btn {
+    flex: 1;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #cfd2e0;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .home-indicator {
+    height: 26px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .home-indicator i {
+    width: 128px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.35);
+  }
+
+  /* ---------- 目标时间设置弹窗 ---------- */
+  .modal-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(8, 9, 18, 0.66);
+    display: none;
+    align-items: flex-end;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    background: #1a1e32;
+    border-radius: 24px 24px 0 0;
+    padding: 26px 24px calc(24px + 16px);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .modal-sheet h3 {
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .modal-value {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 38px;
+    font-weight: 800;
+    color: #f2b705;
+    font-variant-numeric: tabular-nums;
+  }
+  .modal-value small { font-size: 15px; color: #8d93a8; font-weight: 500; }
+  .modal-slider { margin: 18px 6px 4px; }
+  .modal-slider input[type=range] {
+    width: 100%;
+    accent-color: #f2b705;
+    height: 30px;
+  }
+  .quick-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .quick-chip {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #cfd2e0;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .quick-chip.on {
+    background: #f2b705;
+    border-color: #f2b705;
+    color: #14162a;
+    font-weight: 700;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .modal-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .modal-btn.confirm {
+    background: #f2b705;
+    color: #14162a;
+  }
+  .modal-btn.cancel {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cfd2e0;
+    font-weight: 500;
+  }
+  .modal-tip {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11.5px;
+    color: #6f7488;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span>19:42</span>
+    <span>●●●●&nbsp;&nbsp;ᯤ&nbsp;&nbsp;86%</span>
+  </div>
+
+  <div class="app" id="app">
+    <!-- 顶部栏：计时环（可点击设置目标） + 关卡 -->
+    <div class="top-bar">
+      <div class="timer-ring" id="timerRing" title="点击设置目标时间">
+        <svg width="62" height="62">
+          <circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+          <circle id="arc" cx="31" cy="31" r="26" fill="none" stroke="#f2b705" stroke-width="4"
+                  stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+        </svg>
+        <span class="t" id="timerText">0</span>
+        <span class="target-mini" id="targetMini">目标 60s</span>
+      </div>
+      <div class="top-right">
+        <div class="pill-btn" id="levelTag">第 1 关 · 热身</div>
+        <div class="pill-btn">♪</div>
+      </div>
+    </div>
+
+    <!-- 状态行：错误次数 + 下一个 -->
+    <div class="status-row">
+      <span class="status-item">点错 <b class="red" id="errors">0</b> 次</span>
+      <span class="status-item">下一个 <b class="green" id="next">1</b></span>
+    </div>
+
+    <!-- 圆形棋盘：不规则碎片拼接 -->
+    <div class="board-wrap">
+      <svg class="board-svg" id="board" viewBox="0 0 344 344"></svg>
+    </div>
+
+    <!-- 数字进度条：小方块按顺序展示所有数字 -->
+    <div class="num-strip-wrap">
+      <div class="num-strip" id="numStrip"></div>
+    </div>
+
+    <!-- 原型标注 -->
+    <div class="note-card">
+      <h4>原型标注 · 本版更新</h4>
+      <p>① 计时器显示<b>整数秒</b>；② <b>点击计时器</b>弹出目标时间设置（滑块 10-600 秒 + 快捷档），
+      达到目标后<b>时间继续累加</b>，计时器背景变红提示超时；③ 圆下方<b>小方块进度条</b>按顺序展示全部数字，
+      点对碎片对应方块<b>变绿</b>（当前目标金框高亮）；④ <b>点错次数</b>展示在圆上方状态行。</p>
+    </div>
+    <div class="note-card">
+      <h4>原型标注 · 碎片与关卡</h4>
+      <p>大圆由 <b>Voronoi 不规则多边形碎片</b>无缝拼成（面积差 ≤ 1.7 倍，每局随机拼法）。
+      点击顶部关卡标签切换——<b>热身 25 块</b>（点对变暗）/ <b>挑战 30 块</b>（保持原色）/
+      <b>大师 36 块</b>（数字消失）。点错碎片闪红震动。可交互试玩。</p>
+    </div>
+
+    <!-- 底部操作 -->
+    <div class="bottom-bar">
+      <div class="main-btn" id="restartBtn">重 新 开 始</div>
+      <div class="ghost-btn" id="hintBtn">提示 ×1</div>
+    </div>
+    <div class="home-indicator"><i></i></div>
+  </div>
+
+  <!-- 目标时间设置弹窗 -->
+  <div class="modal-mask" id="timeModal">
+    <div class="modal-sheet">
+      <h3>目标时间</h3>
+      <div class="modal-value"><span id="modalValue">60</span><small> 秒</small></div>
+      <div class="modal-slider">
+        <input type="range" id="timeSlider" min="10" max="600" step="5" value="60">
+      </div>
+      <div class="quick-row" id="quickRow">
+        <div class="quick-chip" data-t="30">30s</div>
+        <div class="quick-chip on" data-t="60">60s</div>
+        <div class="quick-chip" data-t="90">90s</div>
+        <div class="quick-chip" data-t="120">120s</div>
+        <div class="quick-chip" data-t="180">180s</div>
+      </div>
+      <div class="modal-actions">
+        <div class="modal-btn cancel" id="modalCancel">取消</div>
+        <div class="modal-btn confirm" id="modalOk">确 定</div>
+      </div>
+      <div class="modal-tip">达到目标时间后计时继续，计时器变色提示 · 对局中可随时调整</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Voronoi 不规则碎片拼圆算法 =================
+function clipHalf(poly, a, b, c) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = a * p.x + b * p.y + c, fq = a * q.x + b * q.y + c;
+    if (fp <= 0) out.push(p);
+    if ((fp <= 0 && fq > 0) || (fp > 0 && fq <= 0)) {
+      const t = fp / (fp - fq);
+      out.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
+    }
+  }
+  return out;
+}
+function clipPolyCW(subject, clip) {
+  let out = subject;
+  for (let i = 0; i < clip.length; i++) {
+    const p1 = clip[i], p2 = clip[(i + 1) % clip.length];
+    out = clipHalf(out, p1.y - p2.y, p2.x - p1.x, -((p1.y - p2.y) * p1.x + (p2.x - p1.x) * p1.y));
+    if (!out.length) break;
+  }
+  return out;
+}
+function voronoiCells(seeds, bounds) {
+  return seeds.map((s, i) => {
+    let cell = bounds;
+    for (let j = 0; j < seeds.length; j++) {
+      if (i === j) continue;
+      const t = seeds[j];
+      const a = t.x - s.x, b = t.y - s.y;
+      const c = -((t.x * t.x + t.y * t.y) - (s.x * s.x + s.y * s.y)) / 2;
+      cell = clipHalf(cell, a, b, c);
+      if (cell.length < 3) break;
+    }
+    return cell;
+  });
+}
+function polygonArea(poly) {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    s += p.x * q.y - q.x * p.y;
+  }
+  return Math.abs(s) / 2;
+}
+function polygonCentroid(poly) {
+  let sx = 0, sy = 0, sa = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const cr = p.x * q.y - q.x * p.y;
+    sx += (p.x + q.x) * cr; sy += (p.y + q.y) * cr; sa += cr;
+  }
+  if (Math.abs(sa) < 1e-9) return { x: poly[0].x, y: poly[0].y };
+  return { x: sx / (3 * sa), y: sy / (3 * sa) };
+}
+function sunflowerSeeds(count, R) {
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  const rot = Math.random() * Math.PI * 2;
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const rr = R * Math.sqrt((i + 0.5) / count);
+    const a = i * GA + rot;
+    pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
+  }
+  return pts;
+}
+function buildCirclePieces(count, R) {
+  const circle = [];
+  for (let i = 0; i < 96; i++) {
+    const a = -(Math.PI * 2 * i) / 96;
+    circle.push({ x: Math.cos(a) * R, y: Math.sin(a) * R });
+  }
+  const bound = 1.4 * R;
+  const bounds = [{ x: -bound, y: bound }, { x: bound, y: bound }, { x: bound, y: -bound }, { x: -bound, y: -bound }];
+  const cellsInCircle = (seeds) => voronoiCells(seeds, bounds).map(c => clipPolyCW(c, circle));
+  let seeds = sunflowerSeeds(count, R);
+  for (let k = 0; k < 2; k++) {
+    seeds = cellsInCircle(seeds).map((cell, i) => cell.length >= 3 ? polygonCentroid(cell) : seeds[i]);
+  }
+  return cellsInCircle(seeds);
+}
+
+// ================= 游戏渲染与交互 =================
+const LEVELS = [
+  { name: '第 1 关 · 热身', count: 25, feedback: 'dim',    time: 60 },
+  { name: '第 2 关 · 挑战', count: 30, feedback: 'keep',   time: 90 },
+  { name: '第 3 关 · 大师', count: 36, feedback: 'vanish', time: 120 },
+];
+const PIECE_COLORS = ['#2c5f8a', '#8a4a2c', '#5f8a2c', '#6a2c8a', '#8a2c5f', '#2c8a6a', '#8a6a2c', '#3a5f8a'];
+const RED = '#e24b4a';
+
+let level = 0;
+let next = 1;
+let errors = 0;
+let startTime = null;
+let timerId = null;
+let hintLeft = 1;
+let targetTime = 60;      // 当前目标时间（可对局中调整）
+const board = document.getElementById('board');
+const numStrip = document.getElementById('numStrip');
+const timerRing = document.getElementById('timerRing');
+const timerText = document.getElementById('timerText');
+const arc = document.getElementById('arc');
+const targetMini = document.getElementById('targetMini');
+const errorsEl = document.getElementById('errors');
+const nextEl = document.getElementById('next');
+const levelTag = document.getElementById('levelTag');
+const CX = 172, CY = 172;
+const ARC_LEN = 2 * Math.PI * 26; // 163.4
+
+function fmtInt(ms) { return String(Math.floor(ms / 1000)); }
+
+function startGame() {
+  const lv = LEVELS[level];
+  next = 1; errors = 0; hintLeft = 1; startTime = Date.now();
+  targetTime = lv.time;
+  levelTag.textContent = lv.name;
+  errorsEl.textContent = '0';
+  nextEl.textContent = '1';
+  targetMini.textContent = '目标 ' + targetTime + 's';
+  document.getElementById('hintBtn').textContent = '提示 ×1';
+  board.innerHTML = '';
+  timerRing.classList.remove('overtime');
+  arc.style.stroke = '#f2b705';
+  arc.style.strokeDashoffset = '0';
+
+  // 生成碎片
+  const R = 163;
+  const pieces = buildCirclePieces(lv.count, R);
+  const nums = [];
+  for (let i = 1; i <= lv.count; i++) nums.push(i);
+  for (let i = nums.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [nums[i], nums[j]] = [nums[j], nums[i]];
+  }
+
+  // 数字进度条
+  numStrip.innerHTML = '';
+  for (let n = 1; n <= lv.count; n++) {
+    const cell = document.createElement('div');
+    cell.className = 'num-cell' + (n === 1 ? ' cur' : '');
+    cell.dataset.num = n;
+    cell.textContent = n;
+    numStrip.appendChild(cell);
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  pieces.forEach((poly, i) => {
+    const c = polygonCentroid(poly);
+    const area = polygonArea(poly);
+    const fontSize = Math.min(30, Math.max(17, Math.sqrt(area) * 0.52));
+    const d = poly.map((p, k) => (k === 0 ? 'M' : 'L') + (CX + p.x).toFixed(1) + ' ' + (CY + p.y).toFixed(1)).join(' ') + ' Z';
+    const color = PIECE_COLORS[i % PIECE_COLORS.length];
+
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', color);
+    path.classList.add('piece');
+    path.dataset.num = nums[i];
+    path.dataset.baseColor = color;
+    board.appendChild(path);
+
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', CX + c.x);
+    text.setAttribute('y', CY + c.y);
+    text.setAttribute('fill', '#ffffff');
+    text.setAttribute('font-size', fontSize);
+    text.classList.add('num-text');
+    text.textContent = nums[i];
+    board.appendChild(text);
+
+    path.addEventListener('click', () => tap(path, text));
+  });
+
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    const ms = Date.now() - startTime;
+    timerText.textContent = fmtInt(ms);
+    const ratio = Math.min(1, ms / 1000 / targetTime);
+    arc.style.strokeDashoffset = String(ARC_LEN * ratio);
+    // 达到目标：计时继续累加，仅变色提示
+    if (ratio >= 1) {
+      timerRing.classList.add('overtime');
+      arc.style.stroke = '#ff5a4e';
+    } else {
+      timerRing.classList.remove('overtime');
+      arc.style.stroke = '#f2b705';
+    }
+  }, 200);
+}
+
+function tap(path, text) {
+  if (path.classList.contains('done')) return;
+  const lv = LEVELS[level];
+  const n = Number(path.dataset.num);
+  if (n === next) {
+    if (lv.feedback === 'dim') {
+      path.classList.add('done');
+      text.classList.add('done-text');
+    } else if (lv.feedback === 'keep') {
+      path.style.opacity = '0.55';
+      setTimeout(() => { path.style.opacity = '1'; }, 220);
+    } else if (lv.feedback === 'vanish') {
+      path.classList.add('done');
+      text.style.opacity = '0';
+      setTimeout(() => { text.textContent = ''; }, 250);
+    }
+    // 进度条方块变色
+    const cell = numStrip.querySelector('.num-cell[data-num="' + n + '"]');
+    if (cell) cell.classList.add('done');
+    next++;
+    const nextCell = numStrip.querySelector('.num-cell[data-num="' + next + '"]');
+    if (nextCell) nextCell.classList.add('cur');
+    nextEl.textContent = next > lv.count ? '完成' : next;
+    if (next > lv.count) {
+      clearInterval(timerId);
+      const ms = Date.now() - startTime;
+      const overtime = ms / 1000 > targetTime;
+      setTimeout(() => alert('完成！用时 ' + fmtInt(ms) + ' 秒（目标 ' + targetTime + 's' + (overtime ? '，超时' : '') + '），点错 ' + errors + ' 次\n（原型演示）'), 100);
+    }
+  } else {
+    errors++;
+    errorsEl.textContent = errors;
+    const base = path.dataset.baseColor;
+    path.setAttribute('fill', RED);
+    path.classList.add('wrong');
+    setTimeout(() => {
+      path.setAttribute('fill', base);
+      path.classList.remove('wrong');
+    }, 320);
+    if (navigator.vibrate) navigator.vibrate(60);
+  }
+}
+
+// ---------- 目标时间设置弹窗 ----------
+const timeModal = document.getElementById('timeModal');
+const timeSlider = document.getElementById('timeSlider');
+const modalValue = document.getElementById('modalValue');
+const quickRow = document.getElementById('quickRow');
+let lastTarget = 60; // 取消时回退
+
+function syncQuickChips(v) {
+  quickRow.querySelectorAll('.quick-chip').forEach(chip => {
+    chip.classList.toggle('on', Number(chip.dataset.t) === v);
+  });
+}
+timerRing.addEventListener('click', () => {
+  lastTarget = targetTime;
+  timeSlider.value = targetTime;
+  modalValue.textContent = targetTime;
+  syncQuickChips(targetTime);
+  timeModal.classList.add('show');
+});
+timeSlider.addEventListener('input', () => {
+  modalValue.textContent = timeSlider.value;
+  syncQuickChips(-1);
+});
+quickRow.addEventListener('click', (e) => {
+  const chip = e.target.closest('.quick-chip');
+  if (!chip) return;
+  timeSlider.value = chip.dataset.t;
+  modalValue.textContent = chip.dataset.t;
+  syncQuickChips(Number(chip.dataset.t));
+});
+document.getElementById('modalCancel').addEventListener('click', () => {
+  timeModal.classList.remove('show');
+});
+document.getElementById('modalOk').addEventListener('click', () => {
+  targetTime = Number(timeSlider.value);
+  targetMini.textContent = '目标 ' + targetTime + 's';
+  timeModal.classList.remove('show');
+});
+
+document.getElementById('restartBtn').addEventListener('click', startGame);
+document.getElementById('hintBtn').addEventListener('click', () => {
+  if (hintLeft <= 0) return;
+  const paths = board.querySelectorAll('path.piece');
+  let target = null;
+  paths.forEach(p => { if (Number(p.dataset.num) === next) target = p; });
+  if (!target) return;
+  hintLeft--;
+  document.getElementById('hintBtn').textContent = '提示 ×' + hintLeft;
+  const flash = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  flash.setAttribute('d', target.getAttribute('d'));
+  flash.classList.add('hint-flash');
+  board.appendChild(flash);
+  setTimeout(() => flash.remove(), 1000);
+});
+levelTag.addEventListener('click', () => {
+  level = (level + 1) % LEVELS.length;
+  startGame();
+});
+
+startGame();
+</script>
+</body>
+</html>
